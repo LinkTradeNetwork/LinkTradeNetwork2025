@@ -1,36 +1,847 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>LinkTradeNetwork</title>
 <link rel=manifest href=manifest.webmanifest><link rel=apple-touch-icon href=icon-192.png><meta name=theme-color content="#111b2e">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --orange: #e96708;
+        --orange-dark: #bc4d00;
+        --orange-soft: #fff2e8;
+        --navy: #111b2e;
+        --navy2: #1c2942;
+        --ink: #142033;
+        --text: #475569;
+        --muted: #64748b;
+        --line: #dde4ed;
+        --bg: #f7f9fc;
+        --white: #fff;
+        --green: #16834a;
+        --max: 1160px;
+        --shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: Barlow, system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--white);
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      .container {
+        width: min(var(--max), calc(100% - 40px));
+        margin: auto;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 4px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Barlow Condensed", sans-serif;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: -0.025em;
+      }
+      h1 {
+        font-size: clamp(48px, 7.2vw, 86px);
+        color: #fff;
+        max-width: 760px;
+      }
+      h2 {
+        font-size: clamp(38px, 5vw, 60px);
+      }
+      h3 {
+        font-size: 27px;
+      }
+      p {
+        color: var(--text);
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(12px);
+      }
+      .nav {
+        min-height: 78px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        min-width: max-content;
+      }
+      .mark {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font: 900 21px "Barlow Condensed";
+        box-shadow: 0 10px 24px rgba(233, 103, 8, 0.25);
+      }
+      .brand-copy strong {
+        font: 900 25px "Barlow Condensed";
+        display: block;
+        line-height: 0.95;
+      }
+      .brand-copy span {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+      }
+      .links a {
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .links a:hover {
+        color: var(--orange);
+      }
+      .login {
+        border: 1px solid var(--line);
+        padding: 11px 17px;
+        border-radius: 999px;
+      }
+      .join {
+        background: var(--orange);
+        color: #fff !important;
+        padding: 12px 19px;
+        border-radius: 999px;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(
+          125deg,
+          #10192a 0%,
+          #182743 60%,
+          #263a5e 100%
+        );
+        padding: 88px 0 76px;
+      }
+      .hero:after {
+        content: "";
+        position: absolute;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        right: -180px;
+        top: -210px;
+        background: rgba(233, 103, 8, 0.22);
+      }
+      .hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        align-items: center;
+        gap: 68px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: var(--orange);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .hero .eyebrow {
+        color: #ffb16e;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .hero-lead {
+        font-size: clamp(20px, 2.2vw, 25px);
+        line-height: 1.45;
+        color: #e9eef7;
+        max-width: 700px;
+        margin: 24px 0 28px;
+      }
+      .hero-lead strong {
+        color: #fff;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 14px 22px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+        line-height: 1.15;
+        transition: 0.2s;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+      .btn-orange {
+        background: var(--orange);
+        color: #fff;
+        box-shadow: 0 12px 28px rgba(233, 103, 8, 0.3);
+      }
+      .btn-white {
+        background: #fff;
+        color: var(--navy);
+      }
+      .btn-outline-light {
+        border: 1px solid rgba(255, 255, 255, 0.42);
+        color: #fff;
+      }
+      .btn-outline {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--navy);
+      }
+      .hero-note {
+        margin-top: 22px;
+        color: #bfccdf;
+        font-size: 15px;
+      }
+      .hero-note strong {
+        color: #fff;
+      }
+      .profile {
+        background: #fff;
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+        transform: rotate(1deg);
+      }
+      .profile-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .person {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--orange-soft);
+        color: var(--orange);
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+      }
+      .person strong {
+        display: block;
+      }
+      .person small {
+        color: var(--muted);
+      }
+      .verified {
+        font-size: 12px;
+        color: var(--green);
+        background: #eaf8f0;
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 18px 0;
+      }
+      .metric {
+        background: var(--bg);
+        padding: 15px;
+        border-radius: 14px;
+      }
+      .metric strong {
+        font: 900 28px "Barlow Condensed";
+        display: block;
+      }
+      .metric span {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 800;
+        margin: 12px 0 6px;
+      }
+      .bar {
+        height: 9px;
+        background: #e8edf4;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, var(--orange), #ffad63);
+        border-radius: inherit;
+      }
+      .trust {
+        background: var(--orange);
+        color: #fff;
+      }
+      .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .trust-item {
+        padding: 22px;
+        text-align: center;
+        border-right: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .trust-item:last-child {
+        border: 0;
+      }
+      .trust-item strong {
+        font: 900 25px "Barlow Condensed";
+        display: block;
+        text-transform: uppercase;
+      }
+      .trust-item span {
+        font-size: 14px;
+        color: #fff4e8;
+      }
+      .section {
+        padding: 86px 0;
+      }
+      .section.alt {
+        background: var(--bg);
+      }
+      .section-head {
+        max-width: 760px;
+        margin-bottom: 36px;
+      }
+      .section-head p {
+        font-size: 19px;
+        margin-top: 17px;
+      }
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 10px 32px rgba(15, 23, 42, 0.05);
+      }
+      .num {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--orange-soft);
+        color: var(--orange);
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        margin-bottom: 19px;
+      }
+      .card h3 {
+        margin-bottom: 10px;
+      }
+      .card p {
+        font-size: 16px;
+      }
+      .feature-layout {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 54px;
+        align-items: center;
+      }
+      .feature-list {
+        display: grid;
+        gap: 13px;
+        margin-top: 25px;
+      }
+      .feature-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: var(--text);
+      }
+      .check {
+        width: 25px;
+        height: 25px;
+        flex: 0 0 25px;
+        border-radius: 50%;
+        background: var(--orange-soft);
+        color: var(--orange);
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 900;
+      }
+      .dashboard {
+        background: var(--navy);
+        color: #fff;
+        border-radius: 24px;
+        padding: 27px;
+        box-shadow: var(--shadow);
+      }
+      .dash-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+      .dash-title strong {
+        font: 900 28px "Barlow Condensed";
+        text-transform: uppercase;
+      }
+      .tag {
+        font-size: 12px;
+        background: rgba(233, 103, 8, 0.2);
+        border: 1px solid rgba(255, 165, 89, 0.4);
+        color: #ffc28e;
+        padding: 6px 9px;
+        border-radius: 999px;
+        font-weight: 800;
+      }
+      .dash-row {
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .dash-row:last-child {
+        border: 0;
+      }
+      .dash-row strong {
+        display: block;
+      }
+      .dash-row span {
+        font-size: 14px;
+        color: #b9c5d7;
+      }
+      .audience {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .audience-card {
+        border-top: 5px solid var(--orange);
+      }
+      .audience-card ul {
+        list-style: none;
+        margin: 17px 0 22px;
+      }
+      .audience-card li {
+        padding: 7px 0;
+        color: var(--text);
+        font-size: 15px;
+      }
+      .audience-card li:before {
+        content: "✓";
+        color: var(--orange);
+        font-weight: 900;
+        margin-right: 9px;
+      }
+      .school-onboarding {
+        margin-top: 22px;
+        padding: 28px;
+        border-radius: 20px;
+        background: var(--orange-soft);
+        border: 1px solid #ffd6b8;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+      }
+      .school-onboarding h3 {
+        margin-bottom: 12px;
+      }
+      .setup-steps {
+        display: grid;
+        gap: 10px;
+        list-style: none;
+        counter-reset: setup;
+      }
+      .setup-steps li {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: var(--text);
+        font-size: 15px;
+        counter-increment: setup;
+      }
+      .setup-steps li:before {
+        content: counter(setup);
+        width: 27px;
+        height: 27px;
+        flex: 0 0 27px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--orange);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 900;
+      }
+      .school-value {
+        display: grid;
+        gap: 13px;
+      }
+      .school-value p {
+        font-size: 15px;
+      }
+      .school-value strong {
+        color: var(--ink);
+      }
+      .challenge {
+        background: linear-gradient(120deg, #151f34, #243759);
+        color: #fff;
+        border-radius: 28px;
+        padding: 42px;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 42px;
+        align-items: center;
+        box-shadow: var(--shadow);
+      }
+      .challenge h2 {
+        color: #fff;
+      }
+      .challenge p {
+        color: #d6deea;
+        margin-top: 15px;
+      }
+      .challenge .eyebrow {
+        color: #ffb16e;
+      }
+      .challenge-hook {
+        font: 900 clamp(24px, 3vw, 38px) "Barlow Condensed";
+        text-transform: uppercase;
+        margin: 20px 0;
+        color: #fff;
+      }
+      .challenge-hook span {
+        color: #ff9c49;
+      }
+      .challenge-card {
+        background: #fff;
+        color: var(--ink);
+        border-radius: 19px;
+        padding: 24px;
+      }
+      .challenge-poster {
+        width: min(100%, 230px);
+        height: auto;
+        margin: 0 auto 20px;
+        border-radius: 16px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
+      }
+      .challenge-card h3 {
+        margin-bottom: 12px;
+      }
+      .challenge-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .challenge-row:last-of-type {
+        border: 0;
+      }
+      .challenge-row span {
+        color: var(--muted);
+      }
+      .challenge-row strong {
+        color: var(--navy);
+      }
+      .progress-count {
+        margin-top: 18px;
+      }
+      .progress-count .bar {
+        height: 12px;
+      }
+      .progress-count .bar span {
+        width: 45%;
+      }
+      .progress-count small {
+        display: block;
+        color: var(--muted);
+        margin-top: 8px;
+        font-weight: 700;
+      }
+      .final {
+        padding: 78px 0;
+        background: linear-gradient(125deg, var(--orange), var(--orange-dark));
+        text-align: center;
+      }
+      .final h2 {
+        color: #fff;
+      }
+      .final p {
+        color: #fff4e8;
+        font-size: 19px;
+        max-width: 660px;
+        margin: 16px auto 0;
+      }
+      .final .actions {
+        justify-content: center;
+      }
+      footer {
+        background: #0c1424;
+        color: #fff;
+        padding: 38px 0;
+      }
+      .footer-grid {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 28px;
+        flex-wrap: wrap;
+      }
+      .footer-links {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .footer-links a {
+        color: #c5d0e0;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .footer-links a:hover {
+        color: #fff;
+      }
+      .copyright {
+        color: #8fa0b8;
+        font-size: 13px;
+        margin-top: 22px;
+      }
+      @media (max-width: 960px) {
+        .links a:not(.login):not(.join) {
+          display: none;
+        }
+        .hero-grid,
+        .feature-layout,
+        .challenge {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding-top: 64px;
+        }
+        .profile {
+          max-width: 620px;
+          transform: none;
+        }
+        .pillars,
+        .audience {
+          grid-template-columns: 1fr 1fr;
+        }
+        .school-onboarding {
+          grid-template-columns: 1fr;
+        }
+        .trust-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .trust-item:nth-child(2) {
+          border-right: 0;
+        }
+      }
+      @media (max-width: 650px) {
+        body {
+          font-size: 16px;
+        }
+        .container {
+          width: min(var(--max), calc(100% - 28px));
+        }
+        .nav {
+          min-height: 70px;
+        }
+        .brand-copy span,
+        .login {
+          display: none;
+        }
+        .brand-copy strong {
+          font-size: 21px;
+        }
+        .mark {
+          width: 44px;
+          height: 44px;
+        }
+        .join {
+          padding: 11px 14px;
+          font-size: 14px;
+        }
+        .hero {
+          padding: 52px 0;
+        }
+        .hero-grid {
+          gap: 38px;
+        }
+        .actions,
+        .btn {
+          width: 100%;
+        }
+        .pillars,
+        .audience,
+        .trust-grid {
+          grid-template-columns: 1fr;
+        }
+        .trust-item {
+          border-right: 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        }
+        .section {
+          padding: 64px 0;
+        }
+        .challenge {
+          padding: 28px 21px;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .footer-grid {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#111b2e;font:15px/1.45 system-ui,sans-serif}header,nav{background:white}main,.bar{max-width:960px;margin:auto;padding:0 18px}.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header .bar{height:72px}strong{font-size:clamp(15px,4.5vw,21px);letter-spacing:-.7px}img{border-radius:10px;vertical-align:middle}button,a,input,textarea{font:inherit;color:inherit;border:none;border-radius:12px}button,a{cursor:pointer;text-decoration:none;font-weight:650;background:white;padding:12px 16px}button:hover,a:hover{filter:brightness(.94)}button{background:#111b2e;color:white}header button{font-size:13px;padding:10px 12px}main{padding-top:20px;padding-bottom:130px}.hero{border-radius:22px;background:linear-gradient(90deg,#071326da,transparent 86%),url(hero.webp) 63% center/cover;color:white;padding:clamp(22px,5vw,54px)}small{font-size:11px;letter-spacing:1.7px;font-weight:750;color:#ffac6d}h1{font-size:clamp(33px,6vw,58px);line-height:1.04;letter-spacing:-1.6px;margin:16px 0 28px}h2{letter-spacing:-.7px;margin:26px 0 14px}.cta{display:inline-block;background:#ff862e;color:#111b2e}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.grid a,article,form,dialog{border:1px solid #e1e5eb;padding:18px;background:white;border-radius:17px}.grid a{display:flex;flex-direction:column;align-items:start;gap:5px;line-height:1.3}.grid a:hover{border-color:#ff862e}svg{width:23px;height:23px;display:block}.grid svg{color:#b64b00;background:#fff0e4;width:42px;height:42px;padding:9px;border-radius:13px;margin-bottom:7px}span,p{font-size:14px;color:#546073;font-weight:400}nav{position:fixed;bottom:0;width:100%;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}nav a{display:grid;justify-items:center;gap:4px;color:#536174;font-size:12px;flex:1;padding:11px 0}nav a.active{color:#b64b00}dialog{max-width:min(440px,94vw);color:inherit}dialog::backdrop{background:#08122899}input,textarea{display:block;width:100%;border:1px solid #bcc6d0;padding:10px;margin:6px 0 16px;font-size:16px;min-width:0}label{display:block;flex:1;min-width:0}article{margin-top:12px;overflow-wrap:anywhere}article p{white-space:pre-wrap}article button{background:#fff0ea;color:#962707}#status{background:#fff0df;text-align:center}#status:not(:empty){padding:10px}button:disabled{opacity:.5} @media(min-width:740px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:550px){.grid a{padding:14px}.hero{background-position:62% center}.hero h1{font-size:32px;text-shadow:0 1px 8px #000}header .row{gap:6px}}
-</style>
-<header><div class=bar><div class=row><img width=39 height=39 src=icon-192.png alt=""><strong>LinkTradeNetwork</strong></div><button id=install>Install</button></div></header>
-<div role=status id=status></div><main>
-<section id=home><div class=hero><small>TRADES ON THE RISE</small><h1>Build skills.<br>Find work.</h1><a class=cta href=/front/>Sign in or join</a></div><h2>Quick access</h2><div class=grid></div></section>
-<section hidden id=explore><h2>Explore LinkTradeNetwork</h2><div class=grid></div></section>
-<section hidden id=log><div class=row><h2>Field log</h2><button id=csv>Export CSV</button></div><p>Saved only in this browser on this device. Anyone using it can see these notes. Export before clearing site data. These hours are personal records and won’t be submitted to an instructor.</p>
-<form><div class=row><label>Date<input required type=date name=day></label><label>Hours<input required name=hours type=number min=.01 max=24 step=.01 placeholder=8></label></div><label>Task or project<input required maxlength=100 name=task placeholder="Fiber installation" pattern=".*\S.*"></label><label>Notes (optional)<textarea maxlength=2000 name=notes></textarea></label><button>Save entry</button></form><h2 id=total></h2><div id=entries></div></section>
-</main><nav><div class=bar></div></nav>
-<dialog><h2>Install LinkTradeNetwork</h2><p>On iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.</p><p>In Chrome on Android, open the menu and choose Add to Home screen or Install app. On desktop, look for the install icon in the address bar.</p><button>Close</button></dialog>
+body{background:#182743}.hero{min-height:calc(100svh - 70px);display:grid;align-items:center}.hero:after{display:none}
+.actions .btn{min-width:145px}#install,dialog button{border:0;background:#182743;color:white;border-radius:10px;font:bold 15px system-ui;padding:11px 16px;cursor:pointer}
+dialog{max-width:min(440px,92vw);padding:22px;border:none;border-radius:16px}dialog p{margin:16px 0}dialog::backdrop{background:#10192ab0}
+#status:not(:empty){background:#fff2e8;text-align:center;padding:8px}
+@media(max-width:960px){.hero-grid{max-width:620px}.hero{padding:36px 0}.hero-grid{gap:32px}}
+@media(max-width:650px){.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions .btn{min-width:0;padding:14px 6px}.brand-copy span{display:block}.hero h1{font-size:clamp(39px,11vw,60px)}.hero-lead{font-size:18px}.profile{padding:15px}.profile-head{flex-wrap:wrap}.brand{gap:7px}#install{padding:9px 12px}}
+</style><body>    <header class="topbar">
+      <div class="container nav">
+        <a class="brand" href="/App/" aria-label="LinkTradeNetwork home"
+          ><span class="mark">LTN</span
+          ><span class="brand-copy"
+            ><strong>LinkTradeNetwork</strong
+            ><span>Trades on the Rise</span></span
+          ></a
+        >
+<button id="install">Install</button></div></header><div id=status role=status></div><main>      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="dot"></span>The skilled trades platform
+            </div>
+            <h1>Build skills. Show your work. Get connected.</h1>
+            <p class="hero-lead">
+              <strong
+                >LinkTradeNetwork brings skilled-trade students, instructors and
+                employers together.</strong
+              >
+              Track progress, learn through live Interactive Training, post work
+              videos and build a verified trade profile—all in one free
+              platform.
+            </p>
+            <div class="actions">
+              <a class="btn btn-orange" href="/front/?mode=signin"
+                >Log In</a
+              ><a class="btn btn-outline-light" href="/front/"
+                >Sign Up</a
+              >
+            </div>
+            <p class="hero-note">
+              <strong>Free to join.</strong> Built for electrical, low voltage,
+              HVAC, plumbing, construction and more.
+            </p>
+          </div>
+          <div
+            class="profile"
+            aria-label="Sample LinkTradeNetwork apprentice profile"
+          >
+            <div class="profile-head">
+              <div class="person">
+                <span class="avatar">LTN</span>
+                <div>
+                  <strong>Apprentice Trade Profile</strong
+                  ><small>Skills, hours and real work proof</small>
+                </div>
+              </div>
+              <span class="verified">Verified progress</span>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <strong>1,250</strong><span>Hours tracked</span>
+              </div>
+              <div class="metric">
+                <strong>12</strong><span>Work uploads</span>
+              </div>
+              <div class="metric">
+                <strong>4</strong><span>Skills completed</span>
+              </div>
+              <div class="metric">
+                <strong>2</strong><span>Certifications</span>
+              </div>
+            </div>
+            <div class="progress-label">
+              <span>Training progress</span><span>67%</span>
+            </div>
+            <div class="bar"><span style="width: 67%"></span></div>
+            <div class="progress-label">
+              <span>Profile strength</span><span>82%</span>
+            </div>
+            <div class="bar"><span style="width: 82%"></span></div>
+          </div>
+        </div>
+      </section>
+</main><dialog><h2>Install LinkTradeNetwork</h2><p>On iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.</p><p>In Chrome on Android, open the menu and choose Add to Home screen or Install app. On desktop, look for the install icon in the address bar.</p><button>Close</button></dialog>
 <script>
-const $=s=>document.querySelector(s), paths={
-Home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',Explore:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M16 8L13 13L8 16L11 11Z',
-'Field log':'M6 5H4V22H20V5H18 M9 2H15V7H9Z M8 12H16M8 16H14',
-Training:'M2 5H16V19H2Z M16 10L22 6V18L16 14',
-Jobs:'M3 7H21V21H3Z M8 7V3H16V7M3 12Q12 16 21 12M12 13V16',
-Network:'M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M4 21Q4 15 12 15T20 21',
-Apprenticeships:'M1 9L12 4L23 9L12 14ZM6 12V18Q12 22 18 18V12M22 10V17',
-Dashboard:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
-Challenge:'M6 3H18V8Q18 15 12 15T6 8ZM6 5H2Q2 11 6 11M18 5H22Q22 11 18 11M12 15V21M7 21H17'};
-const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+(paths[n]||paths.Explore)+'"/></svg>';
-const links=[['Training','Interactive sessions','interactive-training'],['Jobs','Browse openings','dashboard/#jobs'],['Apprenticeships','Find a program','find-apprenticeships'],['Network','Connect with trades','network-center'],['Challenge','Test your skills','SkillChallenge'],['Dashboard','Your workspace','dashboard'],['My progress','Apprentice portal','apprenticeship'],['Instructor','Training tools','instructor'],['Members','Member directory','members'],['Profile','Your account','profile'],['Money Growth','Plan your budget','MoneyGrowth'],['Website','Visit the main site',''],['Terms','Platform terms','terms']];
-for(const id of ['home','explore'])$('#'+id+' .grid').innerHTML=links.slice(0,id==='home'?6:links.length).map(([n,d,u])=>'<a href="/'+u+(u&&!u.includes('#')?'/':'')+'">'+icon(n)+n+'<span>'+d+'</span></a>').join('');
-const tabs={home:'Home',explore:'Explore',log:'Field log'};
-$('nav div').innerHTML=Object.entries(tabs).map(([k,n])=>'<a href="#'+k+'">'+icon(n)+n+'</a>').join('');
-function route(){const key=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'home';for(const id in tabs){$('#'+id).hidden=id!==key;$('nav a[href="#'+id+'"]').className=id===key?'active':''}scrollTo(0,0)}
-onhashchange=route;route();
-function online(){$('#status').textContent=navigator.onLine?'':'Offline · Only the field log is available';}
+const $=s=>document.querySelector(s);
+function online(){$('#status').textContent=navigator.onLine?'':'Connect to the internet to log in or sign up.';}
 ononline=onoffline=online;online();
-document.addEventListener('click',e=>{if(!navigator.onLine&&e.target.closest('main a')){e.preventDefault();alert('Reconnect to open this page.')}});
+document.addEventListener('click',e=>{if(!navigator.onLine&&e.target.closest('main a')){e.preventDefault();alert('Reconnect to log in or sign up.')}});
 let promptEvent;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});
 $('#install').onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null}else $('dialog').showModal()};
@@ -38,17 +849,4 @@ $('dialog button').onclick=()=>$('dialog').close();
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#install').hidden=true;
 onappinstalled=()=>$('#install').hidden=true;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>$('#status').textContent='Offline access unavailable');
-const f=$('form'),key='ltn-field-v1';let rows=[];
-function read(){rows=JSON.parse(localStorage.getItem(key)||'[]');render()}
-function save(next){try{localStorage.setItem(key,JSON.stringify(next));read();return true}catch{alert('Could not save changes. Check device storage.')}}
-function render(){
- $('#entries').replaceChildren();$('#csv').disabled=!rows.length;
- $('#total').textContent=rows.length?Number(rows.reduce((s,r)=>s+Number(r.hours),0).toFixed(2))+' hours logged':'No entries yet';
- for(const r of rows){const a=document.createElement('article');a.innerHTML='<b></b><p></p><div class=row><span></span><button>Delete</button></div>';a.querySelector('b').textContent=r.task;a.querySelector('p').textContent=r.notes;a.querySelector('span').textContent=r.day+' · '+r.hours+' h';a.querySelector('button').onclick=()=>{if(confirm('Delete this entry?')){read();save(rows.filter(x=>x.id!==r.id))}};$('#entries').append(a)}
-}
-f.elements.day.defaultValue=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-f.onsubmit=e=>{e.preventDefault();read();if(save([{id:crypto.randomUUID(),...Object.fromEntries(new FormData(f))},...rows]))f.reset()};
-onstorage=()=>read();
-$('#csv').onclick=()=>{const quote=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":"")+v.replaceAll('"','""')+'"';const csv=['Date,Hours,Task,Notes',...rows.map(r=>[r.day,r.hours,r.task,r.notes].map(quote).join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='LTN-field-log.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
-try{read()}catch{f.hidden=true;$('#csv').disabled=true;$('#total').textContent='Device storage unavailable'}
-</script></html>
+</script></body></html>
