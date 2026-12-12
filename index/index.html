@@ -779,6 +779,18 @@
           flex-direction: column;
         }
       }
+      .app-banner {
+        display:flex; align-items:center; justify-content:center;
+        gap:18px; padding:10px 12px; background:#fff2e8;
+        font-size:15px; font-weight:600; color:#111b2e;
+      }
+      .app-banner a {
+        display:inline-flex; align-items:center; gap:9px;
+        padding:10px 18px; min-height:44px; background:#111b2e;
+        color:white; border-radius:12px; text-decoration:none; font-weight:800;
+      }
+      .app-banner a:hover { background:#263a5e }
+      @media(max-width:600px){.app-banner span{display:none}.app-banner a{justify-content:center;width:100%}}
     </style>
   </head>
   <body>
@@ -802,6 +814,15 @@
       </div>
     </header>
     <main>
+      <div class="app-banner">
+        <span>Take LinkTradeNetwork with you. Free to install.</span>
+        <a href="/App/?v=welcome3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffab66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+          </svg>
+          Download Our App
+        </a>
+      </div>
 
       <section class="hero">
         <div class="container hero-grid">
