@@ -781,16 +781,16 @@
       }
       .app-banner {
         display:flex; align-items:center; justify-content:center;
-        gap:18px; padding:10px 12px; background:#fff2e8;
-        font-size:15px; font-weight:600; color:#111b2e;
+        gap:20px; padding:14px 12px; flex-direction:row-reverse; background:#fff2e8;
+        font-size:18px; font-weight:600; color:#111b2e;
       }
       .app-banner a {
-        display:inline-flex; align-items:center; gap:9px;
-        padding:10px 18px; min-height:44px; background:#111b2e;
+        display:inline-flex; align-items:center; gap:12px; font-size:22px; line-height:1.18; text-align:center; text-wrap:balance;
+        padding:14px 26px; min-height:58px; background:#111b2e;
         color:white; border-radius:12px; text-decoration:none; font-weight:800;
       }
       .app-banner a:hover { background:#263a5e }
-      @media(max-width:600px){.app-banner span{display:none}.app-banner a{justify-content:center;width:100%}}
+      @media(max-width:740px){.app-banner span{display:none}.app-banner a{justify-content:center;width:100%;font-size:19px;padding:12px;gap:6px}}
     </style>
   </head>
   <body>
@@ -815,12 +815,12 @@
     </header>
     <main>
       <div class="app-banner">
-        <span>Take LinkTradeNetwork with you. Free to install.</span>
+        <span>Free to install</span>
         <a href="/App/?v=welcome3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffab66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="26" height="26" style="flex:none" viewBox="0 0 24 24" fill="none" stroke="#ffab66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
           </svg>
-          Download Our App
+          Download the New LinkTradeNetwork App
         </a>
       </div>
 
