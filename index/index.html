@@ -46,4 +46,24 @@
 <script>
 const launch=document.getElementById('launch'),panel=document.getElementById('natalie'),question=document.getElementById('question'),log=document.getElementById('log');function toggle(open){panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open)question.focus();else launch.focus()}launch.onclick=()=>toggle(panel.hidden);document.getElementById('heroNatalie').onclick=()=>toggle(true);document.getElementById('meetNatalie').onclick=()=>toggle(true);document.getElementById('close').onclick=()=>toggle(false);panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});function add(t,visitor){const div=document.createElement('div');div.className='bubble'+(visitor?' visitor':'');div.textContent=t;log.appendChild(div);log.scrollTop=log.scrollHeight}function ask(q){q=q.trim();if(!q)return;add(q,true);let a;const t=q.toLowerCase();if(/refund|cancel|duration|schedule|certif|accredit|access|curriculum|course detail/.test(t))a='Please contact team@linktradenetwork.com for confirmed course details, policies and access instructions.';else if(/school|instructor|partner/.test(t))a='Schools and instructors can contact team@linktradenetwork.com to discuss joining LTN.';else if(/free|profile|membership/.test(t))a='Creating an LTN profile is free. Use Join free on the homepage. The paid training offer is separate.';else if(/price|cost|59|pay|register|enroll|training/.test(t))a='The training offer is $59 USD as a one-time payment. Use Register — $59 below for Stripe checkout. Contact our team for training details and access.';else if(/app|download/.test(t))a='Use the Download the free LTN app link on the homepage.';else a='I can help with common registration, pricing and membership questions. For anything else, please contact team@linktradenetwork.com.';add(a,false)}document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));document.getElementById('chatForm').onsubmit=e=>{e.preventDefault();ask(question.value);question.value=''};
 document.getElementById('studentInterest').addEventListener('submit',function(e){e.preventDefault();if(!this.reportValidity())return;const name=document.getElementById('interestName').value.trim(),email=document.getElementById('interestEmail').value.trim();const body='I request to join the LinkTradeNetwork training email list.\nFirst name: '+name+'\nEmail: '+email+'\nI confirm I am 18 or older and agree to receive training updates and promotional emails from LinkTradeNetwork. I understand I can unsubscribe at any time.';document.getElementById('interestStatus').textContent='Your email app should open. Please send the message to complete your request. If it does not open, email Team@LinkTradeNetwork.com directly with your consent.';window.location.href='mailto:team@linktradenetwork.com?subject='+encodeURIComponent('Student training email opt-in')+'&body='+encodeURIComponent(body);});
+
+// LTN homepage analytics: fixed event labels only; no form values or chat text.
+(function(){
+function track(name,params){if(typeof window.gtag==='function')window.gtag('event',name,params||{});}
+document.addEventListener('click',function(e){
+const a=e.target.closest('a[href],button');if(!a)return;
+const href=a.getAttribute('href')||'';
+const placement=a.closest('#natalie')?'chat':a.closest('.offer')?'offer':a.closest('.hero')?'hero':a.closest('header')?'header':a.closest('footer')?'footer':'other';
+if(href.startsWith('/App/'))track('ltn_app_download_click',{placement});
+else if(href.startsWith('https://buy.stripe.com/'))track('ltn_training_checkout_click',{placement});
+else if(href==='/front/')track('ltn_account_entry_click',{placement});
+else if(href.toLowerCase().startsWith('mailto:'))track('ltn_contact_click',{placement});
+if(['launch','heroNatalie','meetNatalie'].includes(a.id)&&document.getElementById('natalie').hidden)track('ltn_natalie_open',{placement});
+if(a.hasAttribute('data-q'))track('ltn_natalie_question',{method:'quick'});
+},true);
+document.getElementById('chatForm')?.addEventListener('submit',function(){if(document.getElementById('question').value.trim())track('ltn_natalie_question',{method:'typed'});},true);
+document.getElementById('studentInterest')?.addEventListener('submit',function(){if(this.checkValidity())track('ltn_interest_email_request');},true);
+const video=document.querySelector('.offer video');if(video){let started=false,completed=false;const milestones=new Set();video.addEventListener('play',()=>{if(!started){started=true;track('ltn_video_start');}});video.addEventListener('timeupdate',()=>{if(!Number.isFinite(video.duration)||video.duration<=0)return;for(const n of [25,50,75])if(video.currentTime/video.duration>=n/100&&!milestones.has(n)){milestones.add(n);track('ltn_video_progress',{percent:n});}});video.addEventListener('ended',()=>{if(!completed){completed=true;track('ltn_video_complete');}});}
+})();
+
 </script></body></html>
