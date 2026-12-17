@@ -50,7 +50,7 @@
 <a href="#training" style="color:#994400;font-weight:700">Explore the full training offer →</a></div>
 <form id="studentInterest" class="ebook-form">
 <h3>Request your free e-book</h3>
-<label for="interestName">First name (optional)</label><input id="interestName" maxlength="80" autocomplete="given-name">
+<label for="interestName">First name</label><input id="interestName" required maxlength="80" autocomplete="given-name" pattern=".*\S.*">
 <label for="interestEmail">Email address</label><input id="interestEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
 <label for="interestTopic">What are you interested in?</label><select id="interestTopic" required><option value="">Select an area of interest</option><option>Starting a low-voltage career</option><option>Data / network cabling</option><option>Fiber optics</option><option>Security and IP cameras</option><option>Apprenticeship / trade school</option><option>Other / just exploring</option></select>
 <label class="ebook-check"><input type="checkbox" id="interestAge" required><span>I am 18 or older.</span></label>
