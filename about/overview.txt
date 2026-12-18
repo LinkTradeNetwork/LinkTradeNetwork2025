@@ -4,8 +4,6 @@ About: https://linktradenetwork.com/about/
 
 LinkTradeNetwork (LTN) is an online skilled trades career and training platform for students, apprentices, instructors, trade schools, contractors and employers. Its mission is to help people explore trade careers, develop skills and document work.
 
-Founder: Franco Marano. The public founder statement describes over 35 years of telecommunications and low-voltage skilled trades experience: https://www.gofundme.com/u/linktradenetwork
-
 Platform: free trade profiles, apprenticeship progress tracking, tools to document skills and certifications, interactive training, instructor and school collaboration, and a skilled trades community.
 
 Free introductory low-voltage e-book: Explore data and network cabling, fiber optics, security and IP cameras, and how to begin a career in the trade. No purchase required. Requests are reviewed by the team.
