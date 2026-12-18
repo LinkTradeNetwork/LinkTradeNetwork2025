@@ -1,7 +1,16 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- VERSION: LTN-CANONICAL-HOME-2026-12-18 -->
+    <!-- VERSION: LTN-CANONICAL-HOME-2026-12-18-CLEAN-URL -->
+    <script>
+      // Clear the ChatGPT source tag without reloading or changing other parameters.
+      try {
+        const cleanedSearch = (function filtered(search){const parts=search.slice(1).split("&");const keep=parts.filter(part=>{const cut=part.indexOf("=");if(cut<0)return true;try{return decodeURIComponent(part.slice(0,cut).replace(/\+/g," "))!=="utm_source"||decodeURIComponent(part.slice(cut+1).replace(/\+/g," "))!=="chatgpt.com"}catch{return true}});if(keep.length===parts.length)return search;const query=keep.join("&");return query?"?"+query:""})(window.location.search);
+        if (cleanedSearch !== window.location.search) {
+          window.history.replaceState(window.history.state, "", window.location.pathname + cleanedSearch + window.location.hash);
+        }
+      } catch (_) { /* The homepage must still load if history is unavailable. */ }
+    </script>
     <script
       async
       src="https://www.googletagmanager.com/gtag/js?id=G-6CYFMPH84F"
