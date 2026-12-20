@@ -53,10 +53,17 @@ form.addEventListener("submit", async (event) => {
     });
     if (result.data?.accepted !== true) throw new Error("Not accepted");
     form.reset();
-    status.textContent = "Request received! Our team will review your request. No purchase is required.";
+    status.textContent = "Request received! We will email your free e-book automatically. Requests are processed throughout the day. No confirmation code is required.";
     track("ltn_free_ebook_request_received");
-  } catch (_) {
-    status.textContent = "We could not confirm your request. Please try again later or use the email link below.";
+  } catch (error) {
+    const message = typeof error?.message === "string" ? error.message : "";
+    if (error?.code === "functions/resource-exhausted") {
+      status.textContent = message.includes("Please wait before requesting again")
+        ? "This browser has recently submitted a request. If your earlier request was received, check your inbox. Otherwise try again in an hour or contact our team below."
+        : "Requests are temporarily busy. Please try again later or contact our team below.";
+    } else {
+      status.textContent = "We could not confirm your request. Please try again later or use the email link below.";
+    }
     track("ltn_free_ebook_request_unconfirmed");
   } finally {
     button.disabled = false;
