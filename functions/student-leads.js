@@ -42,6 +42,24 @@ function natalieDb() {
 async function reserveCapacity(db, token, now) {
   const hour = Math.floor(now / 3600000);
   const guard = db.collection("ebookRequestGuard");
+  // App Check tokens may be reused for legitimate requests in the same browser.
+  // Reserve up to five attempts per token per UTC hour using atomic creates;
+  // keep the original first slot so a pre-existing reservation still counts.
+  // Reserve the token slot first so blocked retries cannot exhaust shared capacity.
+  const tokenKey = "token-" + hash(hour + ":" + token);
+  let tokenReserved = false;
+  for (let slot = 0; slot < 5; slot++) {
+    try {
+      await guard.doc(slot === 0 ? tokenKey : tokenKey + "-" + slot).create({
+        createdAt: FieldValue.serverTimestamp(), type: "token"
+      });
+      tokenReserved = true;
+      break;
+    } catch (error) {
+      if (!alreadyExists(error)) throw error;
+    }
+  }
+  if (!tokenReserved) throw new HttpsError("resource-exhausted", "Please wait before requesting again.");
   let reserved = false;
   for (const slot of new Set(Array.from({ length: 5 }, () => randomInt(40)))) {
     try {
@@ -55,14 +73,6 @@ async function reserveCapacity(db, token, now) {
     }
   }
   if (!reserved) throw new HttpsError("resource-exhausted", "Requests are temporarily busy. Please try again later.");
-  try {
-    await guard.doc("token-" + hash(hour + ":" + token)).create({
-      createdAt: FieldValue.serverTimestamp(), type: "token"
-    });
-  } catch (error) {
-    if (alreadyExists(error)) throw new HttpsError("resource-exhausted", "Please wait before requesting again.");
-    throw error;
-  }
 }
 
 exports.requestFreeEbook = onCall({
