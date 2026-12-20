@@ -3,7 +3,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp, getApps } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-const { createHash, randomInt } = require("node:crypto");
+const { createHash, randomInt, sign } = require("node:crypto");
 
 const APP_ID = "1:219091766597:web:9878c199ba17e0ed89c22c";
 const TOPICS = new Set([
@@ -75,10 +75,114 @@ async function reserveCapacity(db, token, now) {
   if (!reserved) throw new HttpsError("resource-exhausted", "Requests are temporarily busy. Please try again later.");
 }
 
+// This private GitHub App is installed only on LTN-Marketing-Agent with Actions
+// read/write and metadata read. The RSA key is bound at runtime by Secret Manager;
+// it must never be added to this repository or exposed to the browser.
+const GITHUB_APP_ID = "Iv23lis02MMlufsYPL0U";
+const INSTALLATION_ID = "195287859";
+const GITHUB_SECRET = "LTN_EBOOK_GITHUB_APP_KEY";
+const REPO = "LTN-Marketing-Agent";
+const API = "https://api.github.com";
+const DISPATCH_LIMIT = 25;
+const deliveryDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit"
+});
+let cachedInstallationToken;
+let dispatchExhaustedDay;
+
+function appJwt(now, privateKey) {
+  const issued = Math.floor(now / 1000);
+  const encode = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const input = encode({ alg: "RS256", typ: "JWT" }) + "." +
+    encode({ iat: issued - 60, exp: issued + 480, iss: GITHUB_APP_ID });
+  return input + "." + sign("RSA-SHA256", Buffer.from(input), privateKey).toString("base64url");
+}
+
+async function githubPost(path, token, data, signal) {
+  return fetch(API + path, {
+    method: "POST", redirect: "error", signal,
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "LinkTradeNetwork-ebook-delivery",
+      "X-GitHub-Api-Version": "2026-03-10"
+    },
+    body: JSON.stringify(data)
+  });
+}
+
+async function installationToken(signal) {
+  const now = Date.now();
+  if (cachedInstallationToken?.expires > now + 120000) return cachedInstallationToken.token;
+  const key = process.env[GITHUB_SECRET];
+  if (!key) throw new Error("GitHub credential unavailable");
+  const response = await githubPost("/app/installations/" + INSTALLATION_ID + "/access_tokens",
+    appJwt(now, key), { repositories: [REPO], permissions: { actions: "write" } }, signal);
+  if (!response.ok) throw new Error("GitHub installation authorization failed");
+  const result = await response.json();
+  const expires = Date.parse(result.expires_at);
+  if (typeof result.token !== "string" || !result.token || !Number.isFinite(expires) || expires <= now) {
+    throw new Error("GitHub installation authorization invalid");
+  }
+  cachedInstallationToken = { token: result.token, expires };
+  return cachedInstallationToken.token;
+}
+
+// Keep paid GitHub runner usage bounded: at most 25 starting attempts in a
+// Central-time day across server instances, excluding the existing scheduled
+// fallback. A reserved attempt is deliberately not reused on an ambiguous failure.
+async function reserveDispatch(db, now) {
+  const parts = Object.fromEntries(deliveryDay.formatToParts(new Date(now)).map(p => [p.type, p.value]));
+  const day = parts.year + "-" + parts.month + "-" + parts.day;
+  if (dispatchExhaustedDay === day) return false;
+  const guard = db.collection("ebookRequestGuard");
+  const start = randomInt(DISPATCH_LIMIT);
+  for (let offset = 0; offset < DISPATCH_LIMIT; offset++) {
+    const slot = (start + offset) % DISPATCH_LIMIT;
+    try {
+      await guard.doc("dispatch-" + day + "-" + slot).create({
+        createdAt: FieldValue.serverTimestamp(), type: "dispatch"
+      });
+      return true;
+    } catch (error) {
+      if (!alreadyExists(error)) throw error;
+    }
+  }
+  dispatchExhaustedDay = day;
+  return false;
+}
+
+// A failed wake-up must not turn a successfully saved form into an error.
+// The scheduled worker remains responsible for any saved request not dispatched.
+async function wakeDeliveryWorker(db, now) {
+  try {
+    if (!await reserveDispatch(db, now)) {
+      console.warn("E-book dispatch daily limit reached; request remains queued.");
+      return;
+    }
+    const signal = AbortSignal.timeout(6000);
+    const token = await installationToken(signal);
+    const response = await githubPost("/repos/LinkTradeNetwork/" + REPO +
+      "/actions/workflows/natalie-opt-in-email.yml/dispatches", token,
+      { ref: "main", inputs: { ebook_action: "process_approved_queue" } }, signal);
+    if (!response.ok) {
+      cachedInstallationToken = undefined;
+      console.warn("E-book workflow dispatch rejected; request remains queued.", response.status);
+      return;
+    }
+    console.info("E-book delivery workflow requested successfully.");
+  } catch (_) {
+    // No tokens, secret values, customer records, API bodies or stack traces in logs.
+    console.warn("E-book workflow dispatch deferred; saved request remains queued.");
+  }
+}
+
 exports.requestFreeEbook = onCall({
   region: "us-central1",
   serviceAccount: "ltn-student-registration@linktradenetwork-2dcd1.iam.gserviceaccount.com",
   enforceAppCheck: true,
+  secrets: [GITHUB_SECRET],
   cors: ["https://linktradenetwork.com", "https://www.linktradenetwork.com"],
   maxInstances: 2,
   concurrency: 4,
@@ -100,6 +204,7 @@ exports.requestFreeEbook = onCall({
     // Same email + UTC day creates at most one lead. Duplicate response is
     // indistinguishable from a new lead. Email ownership is NOT verified.
     const day = new Date(now).toISOString().slice(0, 10);
+    let created = false;
     try {
       await db.collection("studentLeads").doc("ebook-" + hash(day + ":" + lead.email)).create({
         ...lead,
@@ -113,9 +218,11 @@ exports.requestFreeEbook = onCall({
         enrollmentStatus: "Not enrolled",
         isTest: lead.email === "student@example.com"
       });
+      created = true;
     } catch (error) {
       if (!alreadyExists(error)) throw error;
     }
+    if (created && lead.email !== "student@example.com") await wakeDeliveryWorker(db, now);
     return { accepted: true };
   } catch (error) {
     if (error instanceof HttpsError) throw error;
