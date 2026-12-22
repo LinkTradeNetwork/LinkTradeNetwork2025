@@ -99,7 +99,8 @@ exports.applyMentorship2027=onCall({enforceAppCheck:true,maxInstances:3},async (
   }
   record[key]=v;
  }
- const db=getFirestore();
+ // Only deploy after verifying locked rules on the dedicated database.
+ const db=getFirestore('ltn-mentorship');
  const ref=db.collection('mentorshipFeb2027').doc(data.requestId);
  await db.runTransaction(async tx=>{
   const existing=await tx.get(ref);
