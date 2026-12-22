@@ -1,0 +1,80 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>February 2027 mentorship | LinkTradeNetwork</title>
+<style>
+body{background:#f5f6f8;color:#202631;font:16px/1.5 system-ui;margin:0}main{max-width:660px;margin:24px auto;padding:24px;background:white;border-radius:18px;border-top:6px solid #ff791b}a{color:inherit;text-decoration:none;font-weight:800}b{color:#b74600}h1{line-height:1.15;letter-spacing:-1px}section{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{font-size:14px;font-weight:600}input:not([type=checkbox]),select,textarea,button{display:block;width:100%;padding:12px;box-sizing:border-box;border:1px solid #bbc3cc;border-radius:9px;font-size:16px;background:white;margin-top:6px}textarea{height:105px;font-family:inherit}label:has(textarea),label:has(select),label:has([type=checkbox]),h2{grid-column:1/-1}h2{font-size:18px;margin:10px 0 0;border-bottom:1px solid #ddd;padding-bottom:6px}button{background:#ff791b;font-weight:bold;cursor:pointer;margin-top:20px;border:none}#status,p:nth-of-type(2){background:#fff3e8;padding:14px}#status:empty{display:none}@media(max-width:550px){section{grid-template-columns:1fr}main{margin:0;padding:18px}}</style>
+<main><a href="/">Link<b>Trade</b>Network</a><p><b>FEBRUARY 2027 · 20 STUDENTS</b></p><h1>Low-Voltage Mentorship Application</h1>
+<p>Explore fiber optics, cabling and security systems through interactive training. No experience required. We’ll review every application and select 20 students based on interests, motivation and goals. We’ll email those selected.</p>
+<p>We use your answers to review your application and contact you about the program. Please leave sensitive personal details out of your answers.</p>
+<form method=post onsubmit="return false"><section>
+<h2>About you</h2><label>First name<input name="firstName" required type=text maxlength=200></label>
+<label>Last name<input name="lastName" required type=text maxlength=200></label>
+<label>Email address<input name="email" required type=email maxlength=200></label>
+<label>Phone number (optional)<input name="phone"  type=tel maxlength=200></label>
+<label>City<input name="city" required type=text maxlength=200></label>
+<label>State<input name="state" required type=text maxlength=200></label>
+<h2>Your background</h2><label>Which best describes you?<select name="background" required><option value="">Choose one</option><option>Exploring a trade</option><option>Trade school student</option><option>Apprentice</option><option>Working in low voltage</option><option>Changing careers</option><option>Other</option></select></label>
+<label>School or training organization (optional)<input name="school"  type=text maxlength=200></label>
+<label>Low-voltage experience<select name="experience" required><option value="">Choose one</option><option>None</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>Over 5 years</option></select></label>
+<label>What interests you most?<select name="interest" required><option value="">Choose one</option><option>Fiber optics</option><option>Network cabling / Cat6A</option><option>Security cameras and access control</option><option>Wireless networks</option><option>All areas</option><option>Still exploring</option></select></label>
+<h2>Your goals</h2><label>Why would you like to be selected?<textarea name="motivation" required maxlength=600></textarea></label>
+<label>Where would you like to be in your career one year from now?<textarea name="goal" required maxlength=400></textarea></label>
+<label>Can you participate in February 2027?<select name="availability" required><option value="">Choose one</option><option>Yes</option><option>Depends on the schedule</option></select></label>
+<label>How did you hear about us?<select name="source" required><option value="">Choose one</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Google</option><option>LinkedIn</option><option>Reddit</option><option>School or workforce organization</option><option>Friend or family</option><option>Other</option></select></label>
+<label><input type=checkbox name="adult" required> I am 18 or older.</label>
+<label><input type=checkbox name="contact" required> LinkTradeNetwork may contact me about my application. I understand that applying does not guarantee selection.</label>
+<label><input type=checkbox name="updates" > Email me about future training and mentorship opportunities (optional).</label>
+</section><button name=send disabled>Submit my application →</button></form><div role=status id=status></div></main>
+<script type=module>// Only load App Check when a visitor actually submits, to avoid unnecessary assessments.
+const firebaseConfig = {
+  apiKey: "AIzaSyAVlM1EtPtMMO6A_u1XUnWO2ie3E2liY6c",
+  authDomain: "linktradenetwork-2dcd1.firebaseapp.com",
+  projectId: "linktradenetwork-2dcd1",
+  storageBucket: "linktradenetwork-2dcd1.firebasestorage.app",
+  messagingSenderId: "219091766597",
+  appId: "1:219091766597:web:9878c199ba17e0ed89c22c"
+};
+const siteKey = "6Le78UouAAAAAH8cFHMkGkz1P4rsGCyfYHqzXZw9";
+const form=document.querySelector('form'), statusBox=document.querySelector('#status');
+let callablePromise;
+function getCallable() {
+  if (!callablePromise) {
+    callablePromise = Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js")
+    ]).then(([appSdk, checkSdk, functionsSdk]) => {
+      const existing = appSdk.getApps().find(app => app.name === "ltn-mentorship");
+      const app = existing || appSdk.initializeApp(firebaseConfig, "ltn-mentorship");
+      if (!existing) {
+        checkSdk.initializeAppCheck(app, {
+          provider: new checkSdk.ReCaptchaEnterpriseProvider(siteKey),
+          isTokenAutoRefreshEnabled: false
+        });
+      }
+      const functions = functionsSdk.getFunctions(app, "us-central1");
+      return functionsSdk.httpsCallable(functions, "applyMentorship2027", { timeout: 25000 });
+    }).catch(error => { callablePromise = undefined; throw error; });
+  }
+  return callablePromise;
+}
+let previous, requestId;
+form.onsubmit=async e=>{
+ e.preventDefault();
+ if(form.send.disabled)return;
+ const data=Object.fromEntries(new FormData(form));
+ for(const box of form.querySelectorAll('[type=checkbox]'))data[box.name]=box.checked;
+ const snapshot=JSON.stringify(data);
+ if(snapshot!==previous){requestId=crypto.randomUUID();previous=snapshot}
+ form.send.disabled=true;
+ statusBox.textContent='Submitting…';
+ try{
+ const submit=await getCallable();
+ const result=await submit({...data,requestId});
+ if(result.data?.saved!==true)throw Error();
+ form.reset();form.hidden=true;
+ statusBox.textContent='Application received. We’ll review your answers and email you if selected. Your reference is '+requestId;
+ }catch(error){
+ statusBox.textContent=error.code==='functions/invalid-argument'?'Please check your answers and enter a valid email address.':'We could not confirm receipt. Please retry or contact Team@LinkTradeNetwork.com.';
+ form.send.disabled=false;
+ }
+};
+form.send.disabled=false;</script></html>
