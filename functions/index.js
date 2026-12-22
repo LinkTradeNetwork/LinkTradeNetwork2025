@@ -766,3 +766,5 @@ exports.getMemberCount = onCall(
 
   }
 );
+
+exports.applyMentorship2027 = require("./mentorship").applyMentorship2027;
