@@ -1271,7 +1271,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
 <main class="shell">
   <aside>
     <section class="card">
-      <div class="hd"><span>Profile</span><span class="badge">Professional</span></div>
+      <div class="hd"><span>Profile</span><span class="badge" id="profile-role-badge">Member</span></div>
       <div class="bd">
         <div class="profile-image-container" id="profile-image-area">
           <div class="profile-placeholder-content">
@@ -3801,6 +3801,17 @@ const ProfileManager = {
     const displayName = document.getElementById("display-name");
     const displayTrade = document.getElementById("display-trade");
     const displayLocation = document.getElementById("display-location");
+    const roleBadge = document.getElementById("profile-role-badge");
+    if (roleBadge) {
+      const explicitType = String(p.profileType || "").trim();
+      const normalizedType = explicitType.toLowerCase();
+      const rawRole = String(p.role || "").trim().toLowerCase();
+      const validProfile = !!(p.email || p.fullName || p.name);
+      // This is a display label only; do not infer identity or permissions from browser-local role flags.
+      const apprentice = /apprentice|student/.test(normalizedType) || (!explicitType && (p.isApprentice === true || p.apprenticeship?.isApprentice === true || /apprentice|student/.test(rawRole)));
+      const instructor = /instructor|teacher/.test(normalizedType) || (!explicitType && (p.isInstructor === true || p.instructor?.isInstructor === true || /instructor|teacher/.test(rawRole)));
+      roleBadge.textContent = !validProfile ? "Member" : explicitType === "Trade School / Training Center" ? "Trade School" : explicitType === "Employer / Contractor" ? "Employer / Contractor" : apprentice ? "Student / Apprentice" : instructor ? "Instructor / Teacher" : explicitType || "Member";
+    }
 
     const name = p.fullName || p.name || "Your Name";
     const verified = p.ltnVerified === true;
