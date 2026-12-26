@@ -215,13 +215,12 @@ button:disabled{cursor:not-allowed;opacity:.55}
 }
 
 .hero{
-  background:
-    linear-gradient(135deg,rgba(36,59,90,.98),rgba(61,90,128,.92)),
-    radial-gradient(circle at top right,rgba(234,106,0,.38),transparent 28rem);
-  color:white;
-  border-radius:28px;
-  padding:28px;
-  box-shadow:var(--shadow-lg);
+  background:#fff;
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:24px;
+  box-shadow:var(--shadow-md);
   display:grid;
   grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);
   gap:22px;
@@ -239,13 +238,13 @@ button:disabled{cursor:not-allowed;opacity:.55}
 
 .hero p{
   margin:0;
-  color:rgba(255,255,255,.82);
-  font-size:16px;
+  color:var(--muted);
+  font-size:15px;
   max-width:760px;
 }
 
 .hero-actions{
-  margin-top:20px;
+  margin-top:16px;
   display:flex;
   gap:10px;
   flex-wrap:wrap;
@@ -260,11 +259,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
 }
 
 .hero-panel{
-  background:rgba(255,255,255,.11);
-  border:1px solid rgba(255,255,255,.18);
-  border-radius:24px;
-  padding:20px;
-  backdrop-filter:blur(12px);
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 20px;
 }
 
 .instructor-name{
@@ -274,15 +272,15 @@ button:disabled{cursor:not-allowed;opacity:.55}
 }
 
 .instructor-meta{
-  color:rgba(255,255,255,.82);
+  color:var(--muted);
   font-size:14px;
 }
 
 .grid{
   display:grid;
-  grid-template-columns:320px minmax(0,1fr);
-  gap:24px;
-  margin-top:24px;
+  grid-template-columns:280px minmax(0,1fr);
+  gap:20px;
+  margin-top:20px;
   align-items:start;
 }
 
@@ -407,8 +405,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
   background:#fff7ed;
   border:1px solid #fed7aa;
   border-radius:18px;
-  padding:16px;
-  margin-bottom:18px;
+  padding:12px;
+  margin-bottom:0;
 }
 
 .cohort-filter-panel label{
@@ -430,7 +428,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
 
 .cohort-filter-row select{
   flex:1;
-  min-width:240px;
+  min-width:0;
+  width:100%;
 }
 
 .cohort-filter-note{
@@ -442,11 +441,14 @@ button:disabled{cursor:not-allowed;opacity:.55}
 
 .quick-actions-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
-  gap:12px;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
 }
 
 .quick-action-card{
+  width:100%;
+  text-align:left;
+  min-width:0;
   background:linear-gradient(180deg,#ffffff,#f8fafc);
   border:1px solid var(--line);
   border-radius:18px;
@@ -562,8 +564,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
 
 .analytics-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
 }
 
 .analytics-card{
@@ -1542,9 +1544,27 @@ textarea.form-control{min-height:106px;resize:vertical}
   border-color:#fecdd3;
 }
 
+/* Instructor layout polish: present class controls and metrics before the detailed workspace. */
+.instructor-overview{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);gap:16px;margin-top:16px;align-items:stretch}
+.instructor-overview .card{margin-top:0}
+.instructor-overview .card .hd{padding:14px 16px}
+.instructor-overview .card .bd{padding:14px 16px}
+.instructor-overview .quick-action-card{border-radius:12px;padding:14px 12px}
+.instructor-overview .quick-action-card strong{font-size:26px}
+.instructor-overview .quick-action-card span{font-size:11px;line-height:1.3;letter-spacing:0}
+.instructor-overview .quick-action-card:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.instructor-overview .cohort-filter-row{align-items:stretch}
+.instructor-overview .cohort-filter-row select{flex-basis:100%}
+#students-list,#pending-reviews-list,#documents-list{scroll-margin-top:135px}
+@media(max-width:1100px){
+  .instructor-overview{grid-template-columns:1fr}
+}
 @media(max-width:980px){
   .hero{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .quick-actions-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 @media(max-width:768px){
@@ -1583,6 +1603,11 @@ textarea.form-control{min-height:106px;resize:vertical}
 }
 
 @media(max-width:520px){
+  .quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .analytics-card{padding:13px}
+  .analytics-card strong{font-size:26px}
+  .hero-actions{gap:8px}
   .shell{padding:16px 10px 32px}
   .card .bd{padding:15px}
   .card .hd{padding:14px 15px;font-size:15px;align-items:flex-start;gap:8px;flex-wrap:wrap}
@@ -1669,8 +1694,8 @@ window.setTimeout(function(){
       <a href="/dashboard/?v=20260525unitpassportv66">Dashboard</a>
       <a href="/members/?v=20260525unitpassportv66">Members</a>
       <a href="/find-apprenticeships/?v=20260525unitpassportv66">Find Apprenticeships</a>
-      <a href="/instructor/?v=20260525unitpassportv66" class="active">Instructor Center</a>
-      <a href="/apprenticeship/?v=20260525unitpassportv66" onclick="return ltnInstructorBlockTrackProgress(event)">Track My Progress</a>
+      <a href="/instructor/?v=20260525unitpassportv66" class="active" aria-current="page">Instructor Center</a>
+      <a href="/interactive-training/?v=20260605trainingv1">Interactive Training</a>
       <a href="/dashboard/?v=20260525unitpassportv66#jobs">Jobs</a>
       <a href="/network-center/?v=20260525unitpassportv66">Network Center</a>
       <a href="#" onclick="LTNLogout();return false;" class="btn-secondary">Logout</a>
@@ -1697,11 +1722,10 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     <div>
       <h1>Instructor Center</h1>
       <p>
-        Manage your instructor profile, school information, student roster, student progress,
-        verified skills, pending reviews, and daily assignments from one place.
+        Manage your classes, track apprentice progress and review work evidence from one place.
       </p>
       <div class="hero-actions">
-        <button class="btn btn-secondary hero-action-btn" onclick="InstructorCenter.openStudentModal(this)">Add Student</button>
+        <button class="btn btn-primary hero-action-btn" onclick="InstructorCenter.openStudentModal(this)">Add Student</button>
         <button class="btn btn-secondary hero-action-btn" onclick="InstructorCenter.openSkillApprovalModal(null, this)">Approve Skill</button>
         <button class="btn btn-secondary hero-action-btn" onclick="InstructorCenter.openDocumentModal(this)">Send Daily Assignment</button>
       </div>
@@ -1717,12 +1741,67 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     </div>
   </section>
 
+  <section class="instructor-overview" aria-label="Class overview">
+      <div class="card">
+        <div class="hd">
+          <span>Class / Cohort</span>
+        </div>
+        <div class="bd">
+          <div class="cohort-filter-panel">
+            <label for="cohort-filter">Show class / cohort</label>
+            <div class="cohort-filter-row">
+              <select id="cohort-filter" class="form-control" onchange="InstructorCenter.applyCohortFilter()">
+                <option value="all">All Cohorts / Classes</option>
+              </select>
+              <button class="btn btn-secondary" onclick="InstructorCenter.resetCohortFilter()">Reset</button>
+            </div>
+            <div class="cohort-filter-note">
+              This filter updates analytics, student roster, pending reviews, and daily assignments.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">
+          <span>Class snapshot</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-secondary" style="min-height:34px;padding:8px 12px;font-size:13px" onclick="InstructorCenter.syncAllTradePassports()">Sync Trade Passports</button>
+            
+          </div>
+        </div>
+        <div class="bd">
+          <div class="quick-actions-grid">
+            <button type="button" class="quick-action-card" onclick="InstructorCenter.focusPendingReviews()">
+              <strong id="quick-needs-review">0</strong>
+              <span>Need Review</span>
+            </button>
+            <button type="button" class="quick-action-card" onclick="InstructorCenter.filterStudentsByStatus('active')">
+              <strong id="quick-active-students">0</strong>
+              <span>Active Students</span>
+            </button>
+            <button type="button" class="quick-action-card" onclick="InstructorCenter.filterStudentsByStatus('completed')">
+              <strong id="quick-completed-students">0</strong>
+              <span>Completed Students</span>
+            </button>
+            <button type="button" class="quick-action-card" onclick="InstructorCenter.focusAssignments()">
+              <strong id="quick-assignments">0</strong>
+              <span>Assignments Sent</span>
+            </button>
+            <button type="button" class="quick-action-card" onclick="InstructorCenter.focusStudents()">
+              <strong id="quick-avg-progress">0%</strong>
+              <span>Average Progress</span>
+            </button>
+          </div>
+        </div>
+      </div>
+  </section>
+
   <div class="grid">
     <aside>
       <section class="card">
         <div class="hd">
-          <span>Instructor Profile</span>
-          <span class="badge badge-blue">Role</span>
+          <span>Instructor profile</span>
         </div>
         <div class="bd profile-box">
           <div id="profile-avatar" class="avatar">LT</div>
@@ -1775,63 +1854,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     <section>
       <div class="card">
         <div class="hd">
-          <span>Cohort / Class Filter</span>
-          <span class="badge badge-blue">Filter View</span>
-        </div>
-        <div class="bd">
-          <div class="cohort-filter-panel">
-            <label for="cohort-filter">Show class / cohort</label>
-            <div class="cohort-filter-row">
-              <select id="cohort-filter" class="form-control" onchange="InstructorCenter.applyCohortFilter()">
-                <option value="all">All Cohorts / Classes</option>
-              </select>
-              <button class="btn btn-secondary" onclick="InstructorCenter.resetCohortFilter()">Reset</button>
-            </div>
-            <div class="cohort-filter-note">
-              This filter updates analytics, student roster, pending reviews, and daily assignments.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="hd">
-          <span>Instructor Quick Dashboard</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button class="btn btn-secondary" style="min-height:34px;padding:8px 12px;font-size:13px" onclick="InstructorCenter.syncAllTradePassports()">Sync Trade Passports</button>
-            <span class="badge badge-blue">Class Snapshot</span>
-          </div>
-        </div>
-        <div class="bd">
-          <div class="quick-actions-grid">
-            <div class="quick-action-card" onclick="InstructorCenter.focusPendingReviews()">
-              <strong id="quick-needs-review">0</strong>
-              <span>Need Review</span>
-            </div>
-            <div class="quick-action-card" onclick="InstructorCenter.filterStudentsByStatus('active')">
-              <strong id="quick-active-students">0</strong>
-              <span>Active Students</span>
-            </div>
-            <div class="quick-action-card" onclick="InstructorCenter.filterStudentsByStatus('completed')">
-              <strong id="quick-completed-students">0</strong>
-              <span>Completed Students</span>
-            </div>
-            <div class="quick-action-card" onclick="InstructorCenter.focusAssignments()">
-              <strong id="quick-assignments">0</strong>
-              <span>Assignments Sent</span>
-            </div>
-            <div class="quick-action-card" onclick="InstructorCenter.focusStudents()">
-              <strong id="quick-avg-progress">0%</strong>
-              <span>Average Progress</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="hd">
-          <span>Instructor Analytics Dashboard</span>
-          <span class="badge badge-blue">Live Stats</span>
+          <span>Student progress analytics</span>
         </div>
 
         <div class="bd">
@@ -1871,7 +1894,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
 
       <div class="card">
         <div class="hd">
-          <span>Student Roster</span>
+          <span>Student roster</span>
           <button class="btn btn-primary" style="min-height:34px;padding:8px 12px;font-size:13px" onclick="InstructorCenter.openStudentModal()">Add Student</button>
         </div>
         <div class="bd">
@@ -1905,7 +1928,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
 
       <div class="card">
         <div class="hd">
-          <span>Pending Student Reviews</span>
+          <span>Pending student reviews</span>
           <span class="badge badge-warning" id="pending-review-count">0 Pending</span>
         </div>
         <div class="bd">
@@ -1915,7 +1938,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
 
       <div class="card">
         <div class="hd">
-          <span>Daily / Class Assignments Sent to Students</span>
+          <span>Class assignments</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-secondary" style="min-height:34px;padding:8px 12px;font-size:13px" onclick="InstructorCenter.refreshAssignmentCompletion()">Refresh</button>
             <button class="btn btn-primary" style="min-height:34px;padding:8px 12px;font-size:13px" onclick="InstructorCenter.openDocumentModal()">Send Assignment</button>
