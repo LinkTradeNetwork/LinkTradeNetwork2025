@@ -2301,33 +2301,73 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     `).join("");
   }
 
-  function proofCount(){
-    return allLocalProofs().length;
+  // The instructor review is authoritative. A local upload and its matching
+  // review refer to the same proof and must never be counted twice.
+  function proofReview(proof){
+    if(!proof) return null;
+    const reviews = normalizeArray(state.pendingReviews);
+    const reviewId = String(proof.reviewId || "").trim();
+    const fileUrl = String(proof.fileUrl || "").trim();
+    if(reviewId){
+      const byId = reviews.find(review => String(review.id || "") === reviewId);
+      if(byId) return byId;
+    }
+    if(fileUrl){
+      return reviews.find(review => String(review.proofFileUrl || "") === fileUrl) || null;
+    }
+    return null;
   }
 
-  function reviewCountByStatus(status){
-    return state.pendingReviews.filter(review => String(review.status || "").toLowerCase() === status).length;
+  function canonicalProofStatus(value){
+    const status = String(value || "").trim().toLowerCase();
+    if(status === "approved" || status === "verified") return "approved";
+    if(status === "rejected" || status === "needs-correction" || status === "needs correction") return "rejected";
+    return "pending";
+  }
+
+  function proofStatusTotals(){
+    const totals = {approved:0, pending:0, rejected:0, total:0};
+    const seen = new Set();
+    function add(status, keys){
+      const valid = keys.filter(Boolean);
+      if(valid.some(key => seen.has(key))) return;
+      valid.forEach(key => seen.add(key));
+      totals[canonicalProofStatus(status)] += 1;
+      totals.total += 1;
+    }
+    allLocalProofs().forEach(proof => {
+      const review = proofReview(proof);
+      add(getProofStatus(proof),[
+        (review?.id || proof.reviewId) ? "review:" + (review?.id || proof.reviewId) : "",
+        proof.fileUrl ? "file:" + proof.fileUrl : ""
+      ]);
+    });
+    // Count genuine uploaded files that exist only in the review collection,
+    // but not non-file events such as logged-hour reviews.
+    normalizeArray(state.pendingReviews).forEach(review => {
+      if(!review.proofFileUrl) return;
+      add(review.status || review.verificationStatus,[
+        review.id ? "review:" + review.id : "",
+        "file:" + review.proofFileUrl
+      ]);
+    });
+    return totals;
+  }
+
+  function proofCount(){
+    return proofStatusTotals().total;
   }
 
   function approvedProofCount(){
-    const reviewCount = reviewCountByStatus("approved");
-    if(reviewCount > 0) return reviewCount;
-    return allLocalProofs().filter(proof => {
-      const status = getProofStatus(proof);
-      return status === "approved" || status === "verified";
-    }).length;
+    return proofStatusTotals().approved;
   }
 
   function rejectedProofCount(){
-    const reviewCount = reviewCountByStatus("rejected");
-    if(reviewCount > 0) return reviewCount;
-    return allLocalProofs().filter(proof => getProofStatus(proof) === "rejected").length;
+    return proofStatusTotals().rejected;
   }
 
   function pendingReviewCount(){
-    const reviewCount = reviewCountByStatus("pending");
-    if(reviewCount > 0) return reviewCount;
-    return allLocalProofs().filter(proof => getProofStatus(proof) === "pending").length;
+    return proofStatusTotals().pending;
   }
 
   function pendingProofCount(){
@@ -2430,8 +2470,10 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
 
   function getProofStatus(proof){
     if(!proof) return "pending";
-    if(proof.verificationStatus) return String(proof.verificationStatus).toLowerCase();
-    if(proof.verified === true || proof.approved === true) return "verified";
+    const review = proofReview(proof);
+    if(review) return canonicalProofStatus(review.status || review.verificationStatus);
+    if(proof.verificationStatus || proof.status) return canonicalProofStatus(proof.verificationStatus || proof.status);
+    if(proof.verified === true || proof.approved === true) return "approved";
     if(proof.rejected === true) return "rejected";
     return "pending";
   }
@@ -3453,7 +3495,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
   function normalizePendingReview(id,data){
     return {
       id,
-      status:String(data.status || "pending").toLowerCase(),
+      status:canonicalProofStatus(data.status || data.verificationStatus || "pending"),
       reviewType:String(data.reviewType || "Student Upload"),
       uploadTitle:String(data.uploadTitle || "Upload"),
       instructorComment:String(data.instructorComment || ""),
