@@ -2587,40 +2587,13 @@ function getFilteredAssignments(){
   return getDocuments().filter(itemMatchesSelectedCohort);
 }
 
-function getAssignmentSubmissionCounts(){
-  const counts = {};
-  pendingReviews.forEach(review => {
-    const assignmentId = String(review.assignmentId || "").trim();
-    if(!assignmentId) return;
-    if(!counts[assignmentId]){
-      counts[assignmentId] = {pending:0, approved:0, rejected:0, total:0};
-    }
-    const status = getReviewStatus(review);
-    counts[assignmentId].total += 1;
-    if(status === "approved") counts[assignmentId].approved += 1;
-    else if(status === "rejected") counts[assignmentId].rejected += 1;
-    else counts[assignmentId].pending += 1;
-  });
-  return counts;
-}
-
-function getAssignmentCompletionPercent(assignmentId){
-  const students = mergeStudents(getStudents(), autoLinkedStudents).filter(itemMatchesSelectedCohort);
-  const totalStudents = Math.max(students.length, 0);
-  if(!totalStudents) return 0;
-
-  const counts = getAssignmentSubmissionCounts();
-  const submitted = counts[String(assignmentId || "")] ? counts[String(assignmentId || "")].total : 0;
-  return Math.min(100, Math.round((submitted / totalStudents) * 100));
-}
-
-function getAssignmentReviews(assignmentId){
-  const id = String(assignmentId || "").trim();
-  if(!id) return [];
-
-  return pendingReviews.filter(review => {
-    return String(review.assignmentId || "").trim() === id;
-  });
+// The stored assignment ID is used by legacy student submissions. The
+// Firestore document ID is used for instructor document actions. Accept both.
+function assignmentStudentKeys(item, isReview = false){
+  return (isReview
+    ? [item.authUid, item.uid, item.studentUid, item.studentId, item.submittedByUid, normalizeEmail(item.studentEmail || item.submittedByEmail)]
+    : [item.authUid, item.userId, item.uid, item.id, normalizeEmail(item.email)]
+  ).map(value => String(value || "").trim().toLowerCase()).filter(Boolean);
 }
 
 function getAssignmentRosterStudents(assignment){
@@ -2632,44 +2605,63 @@ function getAssignmentRosterStudents(assignment){
   });
 }
 
-function getAssignmentMissingStudents(assignment){
-  const reviews = getAssignmentReviews(assignment.firebaseId || assignment.id);
-  const submittedKeys = new Set();
+function getAssignmentReviews(assignment){
+  const ids = new Set([assignment.firebaseId, assignment.id, assignment.legacyAssignmentId]
+    .map(v => String(v || "").trim()).filter(Boolean));
+  if(!ids.size) return [];
 
-  reviews.forEach(review => {
-    [
-      review.authUid,
-      review.uid,
-      review.studentUid,
-      review.studentId,
-      review.submittedByUid,
-      normalizeEmail(review.studentEmail || review.submittedByEmail || "")
-    ].forEach(value => {
-      const key = String(value || "").trim().toLowerCase();
-      if(key) submittedKeys.add(key);
-    });
+  const schoolCode = String(assignment.schoolCode || currentProfile.schoolCode || "").trim().toUpperCase();
+  const candidates = pendingReviews.filter(review => {
+    const reviewSchool = String(review.schoolCode || "").trim().toUpperCase();
+    return ids.has(String(review.assignmentId || "").trim()) &&
+      (!reviewSchool || !schoolCode || reviewSchool === schoolCode);
   });
-
-  return getAssignmentRosterStudents(assignment).filter(student => {
-    const keys = [
-      student.authUid,
-      student.userId,
-      student.uid,
-      student.id,
-      normalizeEmail(student.email || "")
-    ].map(value => String(value || "").trim().toLowerCase()).filter(Boolean);
-
-    return !keys.some(key => submittedKeys.has(key));
+  // One submission per eligible student, not one per attempt. Prefer the latest
+  // attempt so a resubmission is correctly shown as pending until reviewed.
+  const priority = status => status === "approved" || status === "rejected" ? 1 : 0;
+  candidates.sort((a,b) =>
+    String(b.submittedAtIso || "").localeCompare(String(a.submittedAtIso || "")) ||
+    priority(getReviewStatus(b)) - priority(getReviewStatus(a))
+  );
+  const matched = new Set();
+  return getAssignmentRosterStudents(assignment).flatMap(student => {
+    const keys = new Set(assignmentStudentKeys(student));
+    const review = candidates.find(item => !matched.has(item) &&
+      assignmentStudentKeys(item,true).some(key => keys.has(key)));
+    if(!review) return [];
+    matched.add(review);
+    return [review];
   });
 }
 
+function getAssignmentSubmissionCounts(assignment){
+  const counts = {pending:0, approved:0, rejected:0, total:0};
+  getAssignmentReviews(assignment).forEach(review => {
+    const status = getReviewStatus(review);
+    counts.total += 1;
+    if(status === "approved" || status === "verified") counts.approved += 1;
+    else if(status === "rejected") counts.rejected += 1;
+    else counts.pending += 1;
+  });
+  return counts;
+}
+
+function getAssignmentCompletionPercent(assignment){
+  const total = getAssignmentRosterStudents(assignment).length;
+  return total ? Math.min(100, Math.round(getAssignmentSubmissionCounts(assignment).total / total * 100)) : 0;
+}
+
+function getAssignmentMissingStudents(assignment){
+  const submittedKeys = new Set(getAssignmentReviews(assignment).flatMap(review => assignmentStudentKeys(review,true)));
+  return getAssignmentRosterStudents(assignment).filter(student =>
+    !assignmentStudentKeys(student).some(key => submittedKeys.has(key)));
+}
+
 function buildAssignmentSubmissionDetails(assignment){
-  const assignmentId = assignment.firebaseId || assignment.id;
-  const reviews = getAssignmentReviews(assignmentId);
-  const counts = getAssignmentSubmissionCounts()[String(assignmentId || "")] || {pending:0, approved:0, rejected:0, total:0};
+  const reviews = getAssignmentReviews(assignment);
+  const counts = getAssignmentSubmissionCounts(assignment);
   const rosterStudents = getAssignmentRosterStudents(assignment);
   const missingStudents = getAssignmentMissingStudents(assignment);
-  const percent = getAssignmentCompletionPercent(assignmentId);
 
   const latestReviews = reviews.slice(0,6).map(review => {
     const status = getReviewStatus(review);
@@ -3596,9 +3588,9 @@ async function loadClassAssignments(){
     snap.forEach(docSnap => {
       const data = docSnap.data() || {};
       firebaseAssignments.push({
-        firebaseId:docSnap.id,
-        id:docSnap.id,
         ...data,
+        firebaseId:docSnap.id,
+        id:data.id || docSnap.id,
         name:data.name || data.title || "Assignment",
         title:data.title || data.name || "Assignment",
         type:data.type || data.assignmentType || "Assignment",
@@ -4527,6 +4519,7 @@ window.InstructorCenter = {
           record.description ||
           record.detail ||
           record.notes ||
+          record.note ||
           record.workDescription ||
           record.title ||
           "Logged hours";
@@ -4553,12 +4546,14 @@ window.InstructorCenter = {
 
   renderStudentHourLogsHtml(hourLogs){
     const logs = this.normalizeStudentHourLogs(hourLogs);
+    const warning = hourLogs.lookupIncomplete
+      ? '<div class="person-meta">Some older hour records could not be loaded in time. Close and reopen this view to retry.</div>' : "";
 
     if(!logs.length){
-      return `<div class="empty-state"><h3>No logged hours found yet</h3><p>When this apprentice enters hours, they will appear here for instructor review.</p></div>`;
+      return warning + `<div class="empty-state"><h3>No logged hours found yet</h3><p>When this apprentice enters hours, they will appear here for instructor review.</p></div>`;
     }
 
-    return `
+    return warning + `
       <div class="student-hours-grid">
         ${logs.slice(0,12).map(log => {
           const encodedLog = encodeURIComponent(JSON.stringify({
@@ -4605,7 +4600,11 @@ window.InstructorCenter = {
     function pushLog(raw, source){
       if(!raw || typeof raw !== "object") return;
       const record = {...raw, _source:source || raw._source || ""};
-      const key = String(record.id || record.docId || record.createdAt?.seconds || record.date || record.workDate || record.title || record.detail || record.description || JSON.stringify(record)).slice(0,300);
+      const key = String(record.id || record.docId ||
+        [record.createdAt?.seconds || record.createdAt || record.date || record.workDate || "",
+         record.hours || record.hoursLogged || record.onSiteHours || "",
+         record.unitCode || record.trainingUnitCode || "",
+         record.note || record.title || record.detail || record.description || ""].join("|")).slice(0,500);
       if(seen.has(key)) return;
       seen.add(key);
       hourLogs.push(record);
@@ -4616,6 +4615,18 @@ window.InstructorCenter = {
     }
 
     const apprenticeship = (userData && userData.apprenticeship) || {};
+    const canonicalLogs = Array.isArray(progress.hourLogs) ? progress.hourLogs : null;
+    const currentHours = Number(userData.hoursCompleted ?? progress.hoursCompleted ?? 0) || 0;
+    if(canonicalLogs && (canonicalLogs.length || currentHours === 0)){
+      pushArray(canonicalLogs, "user-progress-hourLogs");
+      // Workplace proof may have separately reported hours.
+      (Array.isArray(reviews) ? reviews : []).forEach(review => {
+        if(Number(review.onSiteHours || review.workplaceHours || review.onsiteHours || 0) > 0){
+          pushLog(review, "pendingReviews");
+        }
+      });
+      return hourLogs;
+    }
 
     /* Student dashboard can save hour logs under different names depending on version. */
     [
@@ -4687,20 +4698,31 @@ window.InstructorCenter = {
       }
     }
 
-    for(const collectionName of collectionNames){
-      if(uid){
-        for(const fieldName of idFields){
-          await queryCollectionByField(collectionName, fieldName, uid);
-        }
+    const tasks = collectionNames.flatMap(collectionName => [
+      ...idFields.filter(() => uid).map(field => [collectionName,field,uid]),
+      ...emailFields.filter(() => email).map(field => [collectionName,field,String(email).toLowerCase()])
+    ]);
+    let next = 0;
+    let completed = 0;
+    let expired = false;
+    let timer;
+    const workers = Array.from({length:Math.min(6,tasks.length)}, async () => {
+      while(!expired && next < tasks.length){
+        const task = tasks[next++];
+        await queryCollectionByField(...task);
+        completed++;
       }
-      if(email){
-        for(const fieldName of emailFields){
-          await queryCollectionByField(collectionName, fieldName, String(email).toLowerCase());
-        }
-      }
-    }
-
-    return hourLogs;
+    });
+    await Promise.race([
+      Promise.all(workers),
+      new Promise(resolve => { timer = setTimeout(() => { expired = true; resolve(); }, 6000); })
+    ]);
+    clearTimeout(timer);
+    expired = true;
+    // Copy the completed results so late in-flight lookups cannot change the view.
+    const result = hourLogs.slice();
+    result.lookupIncomplete = completed < tasks.length;
+    return result;
   },
 
 
@@ -4798,7 +4820,8 @@ window.InstructorCenter = {
   async openStudentProgressModal(studentValue, triggerBtn = null){
     const parsed = parseSkillStudentValue(studentValue) || {};
     const uid = String(parsed.authUid || parsed.userId || "").trim();
-    currentStudentProgressContext = {...parsed, uid, studentValue};
+    const context = {...parsed, uid, studentValue};
+    currentStudentProgressContext = context;
     const body = document.getElementById("student-progress-modal-body");
 
     if(!body){
@@ -4821,6 +4844,7 @@ window.InstructorCenter = {
 
     this.openModal("student-progress-modal", triggerBtn);
 
+    try{
     const rosterStudent =
       mergeStudents(getStudents(), autoLinkedStudents).find(student => {
         const ids = [
@@ -4838,30 +4862,34 @@ window.InstructorCenter = {
     let skills = [];
     let hourLogs = [];
 
+    const loadWarnings = [];
+    async function boundedRead(read, label){
+      let timer;
+      try{
+        return await Promise.race([read(), new Promise((_,reject) => {
+          timer = setTimeout(() => reject(new Error(label + " timed out")), 7000);
+        })]);
+      }catch(error){
+        console.warn("Could not load " + label, error);
+        loadWarnings.push(label);
+        return null;
+      }finally{
+        clearTimeout(timer);
+      }
+    }
+
     if(uid){
-      try{
-        const userSnap = await getDoc(doc(db,"users",uid));
-        if(userSnap.exists()){
-          userData = userSnap.data() || {};
-          progress = userData.apprenticeshipProgress || {};
-        }
-      }catch(error){
-        console.warn("Could not load student user progress:", error);
+      const [userSnap,reviewSnap,skillSnap] = await Promise.all([
+        boundedRead(() => getDoc(doc(db,"users",uid)), "student profile"),
+        boundedRead(() => getDocs(query(collection(db,"pendingReviews"), where("authUid","==",uid), limit(300))), "student reviews"),
+        boundedRead(() => getDocs(query(collection(db,"studentSkills"), where("authUid","==",uid), limit(300))), "student skills")
+      ]);
+      if(userSnap && userSnap.exists()){
+        userData = userSnap.data() || {};
+        progress = userData.apprenticeshipProgress || {};
       }
-
-      try{
-        const reviewSnap = await getDocs(query(collection(db,"pendingReviews"), where("authUid","==",uid), limit(300)));
-        reviewSnap.forEach(docSnap => reviews.push({id:docSnap.id,...(docSnap.data() || {})}));
-      }catch(error){
-        console.warn("Could not load student reviews:", error);
-      }
-
-      try{
-        const skillSnap = await getDocs(query(collection(db,"studentSkills"), where("authUid","==",uid), limit(300)));
-        skillSnap.forEach(docSnap => skills.push({id:docSnap.id,...(docSnap.data() || {})}));
-      }catch(error){
-        console.warn("Could not load student skills:", error);
-      }
+      if(reviewSnap) reviewSnap.forEach(docSnap => reviews.push({id:docSnap.id,...(docSnap.data() || {})}));
+      if(skillSnap) skillSnap.forEach(docSnap => skills.push({id:docSnap.id,...(docSnap.data() || {})}));
     }
 
     if(!reviews.length && parsed.email){
@@ -4875,7 +4903,7 @@ window.InstructorCenter = {
     }
 
     hourLogs = await this.loadStudentLoggedHours(uid, parsed.email || (userData && userData.email) || "", userData || {}, progress || {}, reviews || []);
-
+    if(currentStudentProgressContext !== context || !document.getElementById("student-progress-modal")?.classList.contains("active")) return;
 
     const name = userData.fullName || userData.name || userData.displayName || rosterStudent.name || parsed.name || "Student";
     const email = userData.email || rosterStudent.email || parsed.email || "";
@@ -4965,6 +4993,7 @@ const workplaceReviews = reviews.filter(review => {
         <p>${escapeHtml(school || "School not added")}${cohort ? " • " + escapeHtml(cohort) : ""}${schoolCode ? " • " + escapeHtml(schoolCode) : ""}</p>
       </div>
 
+      ${loadWarnings.length ? `<div class="person-meta">Some details could not be loaded: ${escapeHtml(loadWarnings.join(", "))}. Close and reopen to retry.</div>` : ""}
       <div class="student-progress-grid">
         <div class="student-progress-metric"><strong>${hours.toLocaleString()}</strong><span>Hours</span></div>
         <div class="student-progress-metric"><strong>${percent}%</strong><span>Progress</span></div>
@@ -5000,6 +5029,12 @@ const workplaceReviews = reviews.filter(review => {
         <div class="student-progress-section-body">${skillHtml}</div>
       </div>
     `;
+    }catch(error){
+      console.error("Student progress view failed:",error);
+      if(currentStudentProgressContext === context){
+        body.innerHTML = '<div class="empty-state"><h3>Unable to load student progress</h3><p>Close and reopen this view to retry.</p></div>';
+      }
+    }
   },
 
   exportCurrentStudentTradePassport(){
@@ -5393,7 +5428,7 @@ const workplaceReviews = reviews.filter(review => {
       firebaseAssignments.unshift({
         ...assignment,
         firebaseId:created.id,
-        id:created.id,
+        id:assignment.id,
         source:"firebase"
       });
 
@@ -5401,7 +5436,7 @@ const workplaceReviews = reviews.filter(review => {
       localDocs.unshift({
         ...assignment,
         firebaseId:created.id,
-        id:created.id,
+        id:assignment.id,
         source:"firebase"
       });
       saveDocuments(localDocs);
@@ -5510,13 +5545,13 @@ const workplaceReviews = reviews.filter(review => {
               <div class="assignment-completion-title">Student Completion</div>
               <div class="assignment-completion-row">
                 <div class="assignment-completion-bar">
-                  <div class="assignment-completion-fill" style="width:${getAssignmentCompletionPercent(d.firebaseId || d.id)}%"></div>
+                  <div class="assignment-completion-fill" style="width:${getAssignmentCompletionPercent(d)}%"></div>
                 </div>
-                <div class="assignment-completion-percent">${getAssignmentCompletionPercent(d.firebaseId || d.id)}%</div>
+                <div class="assignment-completion-percent">${getAssignmentCompletionPercent(d)}%</div>
               </div>
               <div class="person-meta" style="margin-top:7px">
                 ${(() => {
-                  const counts = getAssignmentSubmissionCounts()[String(d.firebaseId || d.id)] || {pending:0, approved:0, rejected:0, total:0};
+                  const counts = getAssignmentSubmissionCounts(d);
                   return `${counts.total} submitted • ${counts.pending} pending • ${counts.approved} approved • ${counts.rejected} rejected`;
                 })()}
               </div>
