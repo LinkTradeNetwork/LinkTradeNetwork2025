@@ -94,7 +94,7 @@
       --ok:#16a34a;
       --ok-soft:#f0fdf4;
       --warning:#f59e0b;
-      --shadow:0 18px 48px rgba(23,32,51,.16);
+      --shadow:0 8px 24px rgba(23,32,51,.07);
       --radius:16px;
     }
 
@@ -102,8 +102,8 @@
       margin:0;
       font-family:Arial,sans-serif;
       background:
-        radial-gradient(circle at top left,rgba(255,255,255,.28),transparent 34%),
-        linear-gradient(135deg,#ffb06f,#f27b2e 44%,#de641c);
+        radial-gradient(ellipse at top left,rgba(233,105,22,.08),transparent 36rem),
+        #f4f7fb;
       min-height:100vh;
       color:var(--ink);
     }
@@ -158,7 +158,7 @@
 
     .hero,.card{
       background:rgba(255,255,255,.98);
-      border:1px solid rgba(255,255,255,.7);
+      border:1px solid var(--line);
       border-radius:var(--radius);
       box-shadow:var(--shadow);
     }
@@ -252,11 +252,11 @@
     .value.small-value{font-size:21px;line-height:1.25}
 
     .section-title{
-      color:white;
+      color:var(--ink);
       font-size:23px;
       font-weight:900;
       margin:28px 0 14px;
-      text-shadow:0 2px 8px rgba(0,0,0,.15);
+      text-shadow:none;
       overflow-wrap:anywhere;
     }
 
@@ -1156,7 +1156,20 @@
       border-color:#fecdd3;
     }
 
+    /* LTN student dashboard polish: presentation and navigation only. */
+    .student-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+    .student-action{display:flex;flex-direction:column;gap:7px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none;box-shadow:0 3px 10px rgba(23,32,51,.04);transition:border-color .18s,background .18s}
+    .student-action:hover,.student-action:focus-visible{background:var(--orange-soft);border-color:var(--orange)}
+    .student-action strong{font-size:15px;color:var(--orange-dark)}
+    .student-action span{font-size:13px;color:var(--muted);line-height:1.4}
+    .student-profile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .student-profile-grid .card{padding:15px 18px}
+    .student-profile-grid .value{font-size:19px;line-height:1.25}
+    .student-profile-grid .small{font-size:12px}
+    .student-section-anchor{scroll-margin-top:96px}
+    .dashbtn[aria-current="page"]{background:var(--orange);color:#fff}
     @media(max-width:900px){
+      .student-actions,.student-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .hero{grid-template-columns:1fr}
       .hero-stack{align-items:flex-start}
       .card.big{grid-column:span 1}
@@ -1166,6 +1179,8 @@
     }
 
     @media(max-width:750px){
+      .topbar{position:relative}
+      .student-section-anchor{scroll-margin-top:20px}
       .topbar{padding:14px 16px;flex-direction:column;align-items:flex-start}
       .top-actions{width:100%}
       .dashbtn,.logout{flex:1;text-align:center}
@@ -1182,6 +1197,9 @@
     }
 
     @media(max-width:480px){
+      .student-actions,.student-profile-grid{grid-template-columns:1fr}
+      .student-action{padding:14px}
+      .student-section-anchor{scroll-margin-top:20px}
       .hero{padding:18px}
       .card{padding:17px}
       h1{font-size:24px}
@@ -1189,7 +1207,8 @@
       .value.small-value{font-size:19px}
       .section-title{font-size:21px}
       .metric-row{grid-template-columns:1fr}
-      .top-actions{display:grid;grid-template-columns:1fr;width:100%}
+      .top-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+      .top-actions button{white-space:normal}
     }
   </style>
 </head>
@@ -1201,8 +1220,7 @@
   <div class="top-actions">
     <button class="dashbtn" onclick="window.location.href='/dashboard/?v=20260525progressv57'">Dashboard</button>
     <button class="dashbtn" onclick="window.location.href='/members/?v=20260525progressv57'">Members</button>
-    <button class="dashbtn" onclick="return ltnRouteInstructorCenterFromApprenticeship(event)">Instructor Center</button>
-    <button class="dashbtn" onclick="return ltnRouteTrackProgressFromApprenticeship(event)">Track My Progress</button>
+    <button class="dashbtn" aria-current="page" onclick="return ltnRouteTrackProgressFromApprenticeship(event)">Track My Progress</button>
     <button class="dashbtn" onclick="window.location.href='/network-center/?v=20260525progressv57'">Network Center</button>
     <button class="logout" onclick="window.location.href='/dashboard/?v=20260525progressv57'">Back</button>
   </div>
@@ -1235,12 +1253,19 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
       </div>
     </div>
     <div class="hero-stack">
-      <div class="hero-badge" id="heroRoleBadge">Progress Snapshot Saves to Members</div>
+      <div class="hero-badge" id="heroRoleBadge">My apprenticeship progress</div>
       <div class="sync-pill" id="syncStatus">Checking secure sign in...</div>
     </div>
   </div>
 
-  <div class="grid">
+  <nav class="student-actions" aria-label="Student quick actions">
+    <a class="student-action" href="#student-hours"><strong>Log work hours →</strong><span>Record your training and field experience.</span></a>
+    <a class="student-action" href="#student-assignments"><strong>View assignments →</strong><span>Check coursework sent by your instructor.</span></a>
+    <a class="student-action" href="#student-proof"><strong>Add work evidence →</strong><span>Upload proof for instructor review.</span></a>
+    <a class="student-action" href="/interactive-training/?v=20260605trainingv1"><strong>Join live training →</strong><span>Enter your instructor-led classroom.</span></a>
+  </nav>
+
+  <div class="grid student-profile-grid">
     <div class="card">
       <div class="label">Name</div>
       <div class="value" id="userName">Trade Worker</div>
@@ -1249,7 +1274,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
 
     <div class="card">
       <div class="label">Role</div>
-      <div class="value small-value" id="userRole">Apprentice</div>
+      <div class="value small-value" id="userRole">Loading profile…</div>
       <div class="small">LTN profile type</div>
     </div>
 
@@ -1262,7 +1287,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     <div class="card">
       <div class="label">Trade School / Training Center</div>
       <div class="value small-value" id="userTradeSchool">Not added</div>
-      <div class="small">Connected to your progress profile</div>
+      <div class="small">Update school information in your profile.</div>
     </div>
 
     <div class="card">
@@ -1278,7 +1303,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     </div>
   </div>
 
-  <div class="section-title">Daily Assignments From Instructor</div>
+  <h2 id="student-assignments" class="section-title student-section-anchor">Daily assignments from your instructor</h2>
 
   <div class="card">
     <div class="label">Class Assignments</div>
@@ -1289,7 +1314,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     <div id="studentAssignmentsList" class="list-box"></div>
   </div>
 
-  <div class="section-title">Progress Dashboard</div>
+  <h2 id="student-hours" class="section-title student-section-anchor">Training hours &amp; progress</h2>
 
   <div class="grid">
     <div class="card big">
@@ -1406,7 +1431,7 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     <div id="pendingReviewsList" class="list-box"></div>
   </div>
 
-  <div class="section-title">Add Proof</div>
+  <h2 id="student-proof" class="section-title student-section-anchor">Add work evidence</h2>
 
   <div class="card" style="margin-bottom:18px">
     <div class="label">Verification Workflow</div>
@@ -2950,7 +2975,9 @@ if (Date.now() < Date.parse("2027-02-21T00:00:00-05:00")) {
     $("welcome").textContent = `Welcome, ${name}`;
     $("userName").textContent = name;
     $("userEmail").textContent = getProfileEmail(profile);
-    $("userRole").textContent = getProfileRole(profile);
+    // Use the same access classification for the human-readable label; keep the raw saved role unchanged.
+    const displayedAccess = getCurrentAccessType(profile);
+    $("userRole").textContent = displayedAccess === "student" && hasApprenticeSignal(profile) ? "Student / Apprentice" : displayedAccess === "instructor" ? "Instructor / Teacher" : (profile.profileType || "Member");
     $("userTrade").textContent = trade;
     $("userTradeSchool").textContent = school;
     $("userLocation").textContent = location;
