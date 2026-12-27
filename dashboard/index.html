@@ -3589,7 +3589,7 @@ const ProfileManager = {
 
     if (byId("input-is-apprentice")) byId("input-is-apprentice").checked = !!app.isApprentice;
     if (byId("input-apprentice-program")) byId("input-apprentice-program").value = app.program || "";
-    if (byId("input-student-school")) byId("input-student-school").value = app.school || p.school || p.studentSchool || "";
+    if (byId("input-student-school")) byId("input-student-school").value = app.school || app.schoolName || p.school || p.studentSchool || "";
     if (byId("input-student-instructor-name")) byId("input-student-instructor-name").value = app.instructorName || p.instructorName || p.assignedInstructorName || "";
     if (byId("input-student-instructor-email")) byId("input-student-instructor-email").value = app.instructorEmail || p.instructorEmail || p.assignedInstructorEmail || "";
     if (byId("input-apprentice-employer")) byId("input-apprentice-employer").value = app.employer || "";
@@ -3600,7 +3600,10 @@ const ProfileManager = {
     if (byId("input-is-instructor")) byId("input-is-instructor").checked = !!instr.isInstructor || p.profileType === "Instructor / Teacher";
     if (byId("input-instructor-school")) byId("input-instructor-school").value = instr.school || instr.schoolName || "";
     if (byId("input-instructor-courses")) byId("input-instructor-courses").value = instr.courses || "";
-    if (byId("input-instructor-code")) byId("input-instructor-code").value = ltnGetInstructorCodeFromProfile(p);
+    if (byId("input-instructor-code")) {
+      // A student's enrollment code is not their own instructor code.
+      byId("input-instructor-code").value = this.isInstructorType(byId("input-profile-type")?.value) ? ltnGetInstructorCodeFromProfile(p) : "";
+    }
     ltnSetCodeStatus("apprentice-code-status", "", "info");
     ltnSetCodeStatus("instructor-code-status", "", "info");
 
