@@ -13,7 +13,12 @@ const button = document.getElementById("requestDirect");
 const status = document.getElementById("interestStatus");
 let callablePromise;
 function track(event) {
-  if (typeof window.gtag === "function") window.gtag("event", event, { placement: "ebook_form" });
+  // Analytics is optional: a tracker error must never change fulfillment status.
+  try {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", event, { placement: "ebook_form", send_to: "G-6CYFMPH84F" });
+    }
+  } catch (_) { /* the request outcome is determined only by Firebase */ }
 }
 function getCallable() {
   if (!callablePromise) {
